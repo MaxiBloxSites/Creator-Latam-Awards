@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Latam Awards 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07070a;
+            --card-bg: rgba(20, 20, 28, 0.75);
+            --gold-primary: #f5c542;
+            --gold-secondary: #d49b1a;
+            --gold-glow: rgba(245, 197, 66, 0.35);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fondo animado de partículas / luces de gala */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, #1d1709 0%, #07070a 65%);
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            padding: 4rem 1.5rem 2.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeDown 0.9s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border: 1px solid rgba(245, 197, 66, 0.4);
+            border-radius: 50px;
+            background: rgba(245, 197, 66, 0.08);
+            color: var(--gold-primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.4rem, 5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff6d6 0%, #f5c542 45%, #b87d0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(245, 197, 66, 0.2);
+            margin-bottom: 0.8rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Contenedor Principal */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 5rem;
+        }
+
+        /* Cuadrícula de 9 Nominados */
+        .nominees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Tarjeta de Nominado */
+        .nominee-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardEntrance 0.6s forwards;
+        }
+
+        .nominee-card:nth-child(1) { animation-delay: 0.05s; }
+        .nominee-card:nth-child(2) { animation-delay: 0.1s; }
+        .nominee-card:nth-child(3) { animation-delay: 0.15s; }
+        .nominee-card:nth-child(4) { animation-delay: 0.2s; }
+        .nominee-card:nth-child(5) { animation-delay: 0.25s; }
+        .nominee-card:nth-child(6) { animation-delay: 0.3s; }
+        .nominee-card:nth-child(7) { animation-delay: 0.35s; }
+        .nominee-card:nth-child(8) { animation-delay: 0.4s; }
+        .nominee-card:nth-child(9) { animation-delay: 0.45s; }
+
+        .nominee-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.12), transparent);
+            transition: 0.6s;
+        }
+
+        .nominee-card:hover::before {
+            left: 100%;
+        }
+
+        .nominee-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(245, 197, 66, 0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(245, 197, 66, 0.15);
+        }
+
+        .nominee-card.selected {
+            border: 2px solid var(--gold-primary);
+            background: linear-gradient(180deg, rgba(245, 197, 66, 0.14) 0%, rgba(20, 20, 28, 0.9) 100%);
+            box-shadow: 0 0 35px var(--gold-glow);
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        .check-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nominee-card.selected .check-indicator {
+            background: var(--gold-primary);
+            border-color: var(--gold-primary);
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        .avatar-wrapper {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.2rem;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.02));
+            transition: all 0.35s ease;
+        }
+
+        .nominee-card.selected .avatar-wrapper,
+        .nominee-card:hover .avatar-wrapper {
+            background: linear-gradient(135deg, #fff3b8, var(--gold-primary), #9e6b05);
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            background-color: #121218;
+            display: block;
+        }
+
+        .nominee-handle {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.4rem;
+            word-break: break-word;
+        }
+
+        .nominee-tag {
+            font-size: 0.8rem;
+            color: var(--gold-primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        /* Panel Inferior de Envío */
+        .vote-footer {
+            max-width: 550px;
+            margin: 0 auto;
+            background: rgba(18, 18, 25, 0.85);
+            border: 1px solid rgba(245, 197, 66, 0.25);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .voter-input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .voter-input-group label {
+            display: block;
+            font-size: 0.88rem;
+            color: #e5e7eb;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .required-star {
+            color: #ef4444;
+            margin-left: 2px;
+        }
+
+        .voter-input-group input {
+            width: 100%;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .voter-input-group input:focus {
+            border-color: var(--gold-primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1.1rem 2rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f5c542 0%, #c88a12 100%);
+            color: #09090b;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(245, 197, 66, 0.3);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(245, 197, 66, 0.5);
+            filter: brightness(1.08);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Notificación Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #14141c;
+            border: 1px solid var(--gold-primary);
+            color: #fff;
+            padding: 1rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cardEntrance {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            header { padding-top: 2.5rem; }
+            .nominees-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <header>
+        <div class="badge">Gala Oficial 2026</div>
+        <h1>CREATOR LATAM AWARDS</h1>
+        <p>Selecciona a tu creador favorito entre los 9 nominados oficiales e ingresa tu usuario de Discord para registrar tu voto.</p>
+    </header>
+
+    <main>
+        <div class="nominees-grid" id="nominees-grid"></div>
+
+        <div class="vote-footer">
+            <div class="voter-input-group">
+                <label for="discord-user">Tu usuario de Discord <span class="required-star">*</span></label>
+                <input type="text" id="discord-user" placeholder="Ej: tuusuario_discord" maxlength="40" required>
+            </div>
+            <button class="btn-submit" id="submit-vote" disabled>Selecciona un nominado</button>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN PRINCIPAL DEL PROXY XDDDDDD
+        // ==========================================
+        const CLOUDFLARE_PROXY_URL = "https://discord-proxy-maxiblox.maxiblox-oficial.workers.dev";
+
+        const nominees = [
+            { name: "@Zaahir120", image: "zaahir.png" },
+            { name: "@Redito_YT", image: "redito.png" },
+            { name: "@MaxiRoblox_YT", image: "maxi.png" },
+            { name: "@SoySantiYTT", image: "soysanti.png" },
+            { name: "@thedragon_534", image: "thedragon.png" },
+            { name: "@Capa003", image: "capa.png" },
+            { name: "@benjagamer897", image: "benjagamer.png" },
+            { name: "@Evan-z6g4y", image: "evan.png" },
+            { name: "@el_lego1057", image: "ellego.png" }
+        ];
+
+        let selectedNominee = null;
+        const grid = document.getElementById("nominees-grid");
+        const submitBtn = document.getElementById("submit-vote");
+        const discordInput = document.getElementById("discord-user");
+
+        const fallbackAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2316161f'/><text x='50' y='58' font-size='40' text-anchor='middle' fill='%23f5c542'>🏆</text></svg>";
+
+        nominees.forEach((nominee, index) => {
+            const card = document.createElement("div");
+            card.className = "nominee-card";
+            card.innerHTML = `
+                <div class="check-indicator">✓</div>
+                <div class="avatar-wrapper">
+                    <img src="${nominee.image}" alt="${nominee.name}" onerror="this.src='${fallbackAvatar}'">
+                </div>
+                <div class="nominee-handle">${nominee.name}</div>
+                <div class="nominee-tag">Nominado Oficial #${index + 1}</div>
+            `;
+
+            card.addEventListener("click", () => {
+                document.querySelectorAll(".nominee-card").forEach(c => c.classList.remove("selected"));
+                card.classList.add("selected");
+                selectedNominee = nominee.name;
+                updateSubmitButtonState();
+            });
+
+            grid.appendChild(card);
+        });
+
+        function updateSubmitButtonState() {
+            const hasDiscordUser = discordInput.value.trim().length > 0;
+            if (!selectedNominee) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Selecciona un nominado";
+            } else if (!hasDiscordUser) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Ingresa tu usuario de Discord";
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = `Votar por ${selectedNominee}`;
+            }
+        }
+
+        discordInput.addEventListener("input", updateSubmitButtonState);
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.style.borderColor = isError ? "#ef4444" : "#f5c542";
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 4000);
+        }
+
+        submitBtn.addEventListener("click", async () => {
+            const discordUser = discordInput.value.trim();
+
+            if (!selectedNominee) {
+                showToast("⚠️ Debes seleccionar a un nominado.", true);
+                return;
+            }
+
+            if (!discordUser) {
+                showToast("⚠️ El usuario de Discord es obligatorio.", true);
+                discordInput.focus();
+                return;
+            }
+
+            if (localStorage.getItem("cla_2026_voted")) {
+                showToast("⚠️ Ya has registrado tu voto anteriormente.", true);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Enviando voto...";
+
+            try {
+                const response = await fetch(CLOUDFLARE_PROXY_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        nominee: selectedNominee,
+                        discordUser: discordUser,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+                if (!response.ok) throw new Error("Error en el servidor proxy");
+
+                localStorage.setItem("cla_2026_voted", selectedNominee);
+                discordInput.disabled = true;
+                showToast(`🏆 ¡Voto registrado para ${selectedNominee}!`);
+                submitBtn.textContent = "¡Voto Enviado con Éxito!";
+            } catch (error) {
+                console.error(error);
+                showToast("❌ Error al enviar el voto. Revisa la URL del Worker.", true);
+                updateSubmitButtonState();
+            }
+        });
+
+        // ==========================================
+        // PARTÍCULAS DORADAS DE FONDO
+        // ==========================================
+        const canvas = document.getElementById("particles-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.5,
+                speedY: Math.random() * 0.4 + 0.15,
+                alpha: Math.random() * 0.6 + 0.2
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < 0) {
+                    p.y = canvas.height;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(245, 197, 66, ${p.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
